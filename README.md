@@ -50,4 +50,4 @@ A 2D geometry-themed arcade shooter built from scratch in **C++** and **SFML** u
 * [x] Player movement, shooting & bullet lifespan fading
 * [x] Enemy spawning, wall bouncing & splitting mechanics
 * [x] Special Weapon: overlapping wave with fading alpha trail
-* [ ] On-screen Score & Special Weapon cooldown UI
+* [x] On-screen Score & Special Weapon cooldown UI
