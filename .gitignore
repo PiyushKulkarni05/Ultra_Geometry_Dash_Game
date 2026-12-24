@@ -1,0 +1,15 @@
+﻿# Visual Studio / Build artifacts
+.vs/
+x64/
+Debug/
+Release/
+*.user
+*.suo
+*.db
+*.VC.db
+*.ipch
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.lastbuildstate
