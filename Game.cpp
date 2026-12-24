@@ -32,17 +32,16 @@ void Game::init(const std::string& configfile) {
 			m_scoreText.setCharacterSize(size);
 			m_scoreText.setFillColor(sf::Color(r, g, b));
 
-			m_font.loadFromFile(fontfile);
+			
 			m_controlsText.setFont(m_font);
 			m_controlsText.setCharacterSize(size);
 			m_controlsText.setFillColor(sf::Color(r, g, b));
 
-			m_font.loadFromFile(fontfile);
+		
 			m_pauseText.setFont(m_font);
 			m_pauseText.setCharacterSize(size);
 			m_pauseText.setFillColor(sf::Color(r, g, b));
 
-			m_font.loadFromFile(fontfile);
 			m_coolDownText.setFont(m_font);
 			m_coolDownText.setCharacterSize(size);
 			m_coolDownText.setFillColor(sf::Color(r, g, b));
@@ -105,21 +104,22 @@ void Game::sRender() {
 
 
 	m_controlsText.setString("WASD: Move  |  LMB: Shoot  |  RMB: Unleash something crazy  |  P: Pause  |  ESC: Quit \nDestroy enemies to stack points  |  More sides = bigger score  |  Get hit and your score resets to 0");
-	m_controlsText.setPosition(15.0f, m_window.getSize().y - 35.0f);
+	m_controlsText.setPosition(15.0f, m_window.getSize().y - 55.0f);
 	m_controlsText.setCharacterSize(16);
 	m_window.draw(m_scoreText);
 
-	float m_remainingcooldown = m_specialCoolDown - (m_currentframe - m_lastSpecialFrame);
-	if (m_remainingcooldown > 0) {
-		m_coolDownText.setString("Wave : " + std::to_string(static_cast<int>(m_remainingcooldown / 60.0f)));
-	}
-	else {
-		m_coolDownText.setString("Wave : Ready");
+	if(!m_paused){
+		float m_remainingcooldown = m_specialCoolDown - (m_currentframe - m_lastSpecialFrame);
+		if (m_remainingcooldown > 0) {
+			m_coolDownText.setString("Wave : " + std::to_string(static_cast<int>(m_remainingcooldown / 60.0f)));
+		}
+		else {
+			m_coolDownText.setString("Wave : Ready");
+		}
 	}
 	
 
-
-	if (m_currentframe <= 360) {
+	if (m_currentframe <= 540) {
 		m_window.draw(m_controlsText);
 	}
 
@@ -147,7 +147,10 @@ void Game::run() {
 		}
 		
 		sRender();
-		m_currentframe++;
+		if (!m_paused) {
+			m_currentframe++;
+		}
+		
 	}
 
 }
@@ -203,7 +206,7 @@ void Game::sInput() {
 			}
 			
 		}
-		if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+		if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left && !m_paused) {
 			spawnBullet(m_player, Vec2((float)event.mouseButton.x, (float)event.mouseButton.y));
 		}
 		if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
