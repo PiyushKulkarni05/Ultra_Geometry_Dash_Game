@@ -28,9 +28,24 @@ void Game::init(const std::string& configfile) {
 			int r, g, b;
 			file >> fontfile >> size >> r >> g >> b;
 			m_font.loadFromFile(fontfile);
-			m_text.setFont(m_font);
-			m_text.setCharacterSize(size);
-			m_text.setFillColor(sf::Color(r, g, b));
+			m_scoreText.setFont(m_font);
+			m_scoreText.setCharacterSize(size);
+			m_scoreText.setFillColor(sf::Color(r, g, b));
+
+			m_font.loadFromFile(fontfile);
+			m_controlsText.setFont(m_font);
+			m_controlsText.setCharacterSize(size);
+			m_controlsText.setFillColor(sf::Color(r, g, b));
+
+			m_font.loadFromFile(fontfile);
+			m_pauseText.setFont(m_font);
+			m_pauseText.setCharacterSize(size);
+			m_pauseText.setFillColor(sf::Color(r, g, b));
+
+			m_font.loadFromFile(fontfile);
+			m_coolDownText.setFont(m_font);
+			m_coolDownText.setCharacterSize(size);
+			m_coolDownText.setFillColor(sf::Color(r, g, b));
 			
 		}
 
@@ -67,6 +82,7 @@ void Game::spawnPlayer() {
 	player->m_shape = std::make_shared<CShape>(m_playerConfig.SR, m_playerConfig.V, sf::Color(m_playerConfig.FR, m_playerConfig.FG, m_playerConfig.FB), sf::Color(m_playerConfig.OR, m_playerConfig.OG, m_playerConfig.OB), m_playerConfig.OT);
 	player->m_collision = std::make_shared<CCollision>(m_playerConfig.CR);
 	player->m_input = std::make_shared<CInput>(false, false, false, false, false);
+	player->m_score = std::make_shared<CScore>();
 }
 
 void Game::sRender() {
@@ -80,6 +96,42 @@ void Game::sRender() {
 			
 		}
 	}
+
+
+	m_scoreText.setString("Score : " + std::to_string(m_player->m_score->score));
+	m_scoreText.setPosition(10, 10);
+	
+
+
+
+	m_controlsText.setString("WASD: Move  |  LMB: Shoot  |  RMB: Unleash something crazy  |  P: Pause  |  ESC: Quit \nDestroy enemies to stack points  |  More sides = bigger score  |  Get hit and your score resets to 0");
+	m_controlsText.setPosition(15.0f, m_window.getSize().y - 35.0f);
+	m_controlsText.setCharacterSize(16);
+	m_window.draw(m_scoreText);
+
+	float m_remainingcooldown = m_specialCoolDown - (m_currentframe - m_lastSpecialFrame);
+	if (m_remainingcooldown > 0) {
+		m_coolDownText.setString("Wave : " + std::to_string(static_cast<int>(m_remainingcooldown / 60.0f)));
+	}
+	else {
+		m_coolDownText.setString("Wave : Ready");
+	}
+	
+
+
+	if (m_currentframe <= 360) {
+		m_window.draw(m_controlsText);
+	}
+
+	m_pauseText.setString("PAUSED");
+	m_pauseText.setOrigin((m_pauseText.getLocalBounds().left + m_pauseText.getLocalBounds().width) / 2, (m_pauseText.getLocalBounds().top + m_pauseText.getLocalBounds().height) / 2);
+	m_pauseText.setPosition(m_window.getSize().x / 2, m_window.getSize().y / 2);
+	m_pauseText.setCharacterSize(50);
+	if (m_paused) {
+		m_window.draw(m_pauseText);
+	}
+	m_coolDownText.setPosition(m_window.getSize().x - 180.0f, 35.0f);
+	m_window.draw(m_coolDownText);
 	m_window.display();
 }
 
@@ -132,6 +184,7 @@ void Game::sInput() {
 				m_isrunning = false;
 				m_window.close();
 			}
+			
 		
 			
 		}
@@ -293,6 +346,8 @@ void Game::sCollision() {
 				spawnsmallEnemy(e);
 				e->destroy();
 				b->destroy();
+				m_player->m_score->score += e->m_shape->circle.getPointCount() * 100;
+				
 			}
 			
 		}
@@ -313,6 +368,7 @@ void Game::sCollision() {
 			if (dist <= totalrad) {
 				e->destroy();
 				b->m_transform->pos = Vec2(m_window.getSize().x / 2 , m_window.getSize().y / 2 );
+				m_player->m_score->score = 0;
 			}
 
 		}
@@ -324,6 +380,7 @@ void Game::sCollision() {
 			if (s->m_transform->pos.dist(e->m_transform->pos) <= (s->m_collision->radius + e->m_collision->radius)) {
 				spawnsmallEnemy(e);
 				e->destroy();
+				m_player->m_score->score += e->m_shape->circle.getPointCount() * 100;
 			}
 		}
 	}

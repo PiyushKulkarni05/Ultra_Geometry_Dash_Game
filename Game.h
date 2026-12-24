@@ -25,7 +25,10 @@ class Game {
 	sf::RenderWindow	m_window;
 	EntityManager		m_entityManager;
 	sf::Font			m_font;
-	sf::Text			m_text;
+	sf::Text			m_scoreText;
+	sf::Text			m_coolDownText;
+	sf::Text			m_controlsText;
+	sf::Text			m_pauseText;
 	PlayerConfigure		m_playerConfig;
 	EnemyConfigure		m_enemyConfig;
 	BulletConfigure		m_bulletConfig;
@@ -36,6 +39,7 @@ class Game {
 	bool				m_isrunning = true;
 	int					m_lastSpecialFrame = -600;
 	int					m_specialCoolDown = 600;
+
 
 	std::shared_ptr<Entity> m_player;
 
